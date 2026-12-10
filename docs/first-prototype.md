@@ -1,52 +1,133 @@
-SALTWISE – First Prototype
+# 🌱 SALTWISE
+### Digital Land Passport
+**First Prototype | Environment Track | Al Dhafra, UAE**
 
-Digital Land Passport
+---
 
-Prototype Objective
+## 01 — Overview
 
-The prototype shows how SALTWISE can help farmers and landowners understand a field's condition and explore possible land-management pathways.
+### Understanding the land before deciding what to do with it.
 
-1. Field Profile
+The Digital Land Passport is the first component of SALTWISE. It provides farmers and landowners with a structured overview of their field conditions and helps them explore potential land-management pathways.
 
-A user registers a field and enters:
--Field ID
--Location
--Crop type
--Soil type
--Soil electrical conductivity (ECe)
-Irrigation-water electrical conductivity (ECw)
--Drainage conditions
+**Prototype objective:** Transform soil and water information into understandable insights that support better land-management decisions.
 
-2. Land Condition Overview
+---
 
-The platform displays the submitted field information in an easy-to-understand format.
+## 02 — Field Registration
 
-Example demonstration data:
-Indicator              Sample Value
-Soil salinity(ECe)     6 dS/m
-Irrigation water (ECw) 2 dS/m
-Drainage               Moderate
-Current land use.      Agricultural
+Every agricultural field receives a digital profile containing essential information.
 
-All values are illustrative and do not represent measurements from an actual farm.
+| Field Information | Description |
+|:---|:---|
+| Field ID | Unique field identification |
+| Location | Geographical location |
+| Crop Type | Currently cultivated crop |
+| Soil Type | Soil classification |
+| Soil Salinity (ECe) | Electrical conductivity of soil extract |
+| Water Salinity (ECw) | Electrical conductivity of irrigation water |
+| Drainage | Field drainage conditions |
 
-3. Management Pathway Explorer
+---
 
-Based on the available information, the user can explore:
+## 03 — Land Condition Overview
 
-REHABILITATE
-Explore whether improvements in drainage, irrigation management and soil management may be appropriate.
+The dashboard presents field information in a simple, accessible format.
 
-ADAPT
-Explore suitable salt-tolerant crops and alternative agricultural practices.
+### Sample Land Passport
 
-RESTORE
-Explore whether native saline vegetation and ecosystem restoration may be more appropriate.
+| Indicator | Sample Reading |
+|:---|---:|
+| Soil Salinity (ECe) | 6 dS/m |
+| Irrigation Water (ECw) | 2 dS/m |
+| Drainage | Moderate |
+| Current Land Use | Agricultural |
 
-The prototype will display the information needed to assess each pathway rather than automatically prescribing a solution.
+> **Demo data:** All measurements are illustrative and do not represent actual measurements from an Al Dhafra farm.
 
-4. Follow-up Assessment
-Users can record subsequent soil and water measurements to compare changes over time.
+The purpose of this section is to give users a quick overview of their field conditions and identify areas requiring further assessment.
 
-5. Future Expansion
-The Land Passport will eventually connect with the Community Action module, allowing environmental observations and relevant community reports to contribute to a broader picture of local environmental conditions.
+---
+
+## 04 — Management Pathway Explorer
+
+Instead of providing a one-size-fits-all recommendation, SALTWISE explores three potential pathways depending on field conditions, available resources and environmental suitability.
+
+### ♻️ REHABILITATE
+**Improve existing agricultural land.**
+
+Explore:
+- Improved drainage systems.
+- More efficient irrigation practices.
+- Appropriate soil-management techniques.
+
+### 🌾 ADAPT
+**Make agriculture more suitable for saline conditions.**
+
+Explore:
+- Suitable salt-tolerant crops.
+- Alternative agricultural practices.
+- Efficient water-management strategies.
+
+### 🌿 RESTORE
+**Explore alternative uses for severely affected land.**
+
+Explore:
+- Native salt-tolerant vegetation.
+- Restoration of suitable saline ecosystems.
+- Biodiversity and habitat protection.
+
+*These are potential management pathways, not automatic prescriptions. Actual decisions require appropriate soil testing, local expertise and environmental assessment.*
+
+---
+
+## 05 — Follow-up Assessment
+
+Land conditions can change over time. SALTWISE aims to support ongoing monitoring through periodic assessments.
+
+| Assessment | Purpose |
+|:---|:---|
+| Initial Assessment | Establish baseline conditions |
+| Follow-up Assessment | Record updated soil and water measurements |
+| Comparison | Identify changes over time |
+| Progress Monitoring | Evaluate management outcomes |
+
+This creates a historical record of field conditions rather than treating each assessment as an isolated measurement.
+
+---
+
+## 06 — Future Integration: Community Action
+
+The Digital Land Passport is intended to become part of a larger environmental platform.
+
+Future integration with SALTWISE Community Action will allow residents to:
+
+- Report environmental observations.
+- Share photographs of local environmental concerns.
+- Participate in sustainability missions.
+- Contribute to environmental awareness and restoration initiatives.
+
+This connects agricultural land management with wider community participation.
+
+---
+
+## 07 — Development Roadmap
+
+| Stage | Development Goal |
+|:---|:---|
+| 01 | Design the Land Passport interface |
+| 02 | Build field registration and data entry |
+| 03 | Develop the land-condition dashboard |
+| 04 | Implement the Management Pathway Explorer |
+| 05 | Add historical assessments and comparisons |
+| 06 | Explore Community Action integration |
+
+**Proposed technologies:** Python · Pandas · Streamlit · GitHub
+
+---
+
+### Our Vision
+
+**SALTWISE — From Salty Soil to Smarter Land Use.**
+
+Turning environmental information into informed decisions and collective action.
