@@ -1,66 +1,85 @@
-
 import streamlit as st
 from config import COLORS
 
 
 def apply_custom_styles():
     st.markdown(
-        f"""
+        """
         <style>
-        /* Main application background */
-        .stApp {{
-            background-color: {COLORS["offwhite"]};
-            color: {COLORS["text"]};
-        }}
+        /* Overall application */
+        .stApp {
+            background-color: #F7F8F6;
+            color: #26332D;
+        }
 
-        /* Main content area */
-        .block-container {{
-            padding-top: 2rem;
+        /* Main content */
+        .block-container {
+            padding-top: 2.2rem;
             padding-bottom: 3rem;
-            max-width: 1200px;
-        }}
+            max-width: 1350px;
+        }
 
-        /* Sidebar */
-        [data-testid="stSidebar"] {{
-            background-color: {COLORS["forest"]};
-        }}
+        /* Light sidebar */
+        [data-testid="stSidebar"] {
+            background-color: #FFFFFF;
+            border-right: 1px solid #E3E8E3;
+        }
 
-        [data-testid="stSidebar"] * {{
-            color: white;
-        }}
+        [data-testid="stSidebar"] * {
+            color: #26332D;
+        }
 
-        /* Metric cards */
-        [data-testid="stMetric"] {{
-            background-color: white;
-            border: 1px solid {COLORS["border"]};
-            padding: 18px;
-            border-radius: 12px;
-        }}
+        /* Sidebar navigation */
+        [data-testid="stSidebar"] [data-testid="stRadio"] label {
+            font-size: 0.95rem;
+        }
+
+        /* Cleaner metric styling */
+        [data-testid="stMetric"] {
+            background-color: #FFFFFF;
+            border: 1px solid #E3E8E3;
+            padding: 16px 18px;
+            border-radius: 8px;
+        }
+
+        [data-testid="stMetricLabel"] {
+            color: #68766D;
+            font-size: 0.85rem;
+        }
+
+        [data-testid="stMetricValue"] {
+            color: #26332D;
+            font-weight: 600;
+        }
 
         /* Buttons */
-        .stButton > button {{
-            background-color: {COLORS["forest"]};
+        .stButton > button {
+            background-color: #557C63;
             color: white;
-            border-radius: 8px;
+            border-radius: 6px;
             border: none;
-            padding: 0.5rem 1rem;
-        }}
+        }
 
-        .stButton > button:hover {{
-            background-color: {COLORS["olive"]};
+        .stButton > button:hover {
+            background-color: #3F654D;
             color: white;
-            border: none;
-        }}
+        }
 
         /* Headings */
-        h1, h2, h3 {{
-            color: {COLORS["forest"]};
-        }}
+        h1, h2, h3 {
+            color: #26332D;
+            font-weight: 600;
+        }
+
+        /* Captions */
+        [data-testid="stCaptionContainer"] {
+            color: #718078;
+        }
 
         /* Dividers */
-        hr {{
-            border-color: {COLORS["border"]};
-        }}
+        hr {
+            border-color: #E3E8E3;
+        }
         </style>
         """,
         unsafe_allow_html=True

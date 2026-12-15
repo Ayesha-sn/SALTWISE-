@@ -1,6 +1,7 @@
 
 
 import streamlit as st
+import pandas as pd
 
 from styles import apply_custom_styles
 from sample_data import get_sample_fields
@@ -10,6 +11,12 @@ from database import (
     get_all_fields,
     get_connection
 )
+# Load regional GIS salinity results
+gis_data = pd.read_csv("data/wrm_salinity_by_category.csv")
+
+# Remove summary row
+gis_data = gis_data[gis_data["CATEGORY"] != "TOTAL"].copy()
+
 from utils import (
     add_salinity_classification,
     needs_further_assessment
@@ -82,7 +89,7 @@ with st.sidebar:
 
 # 6. Display selected page
 if selected_page == "Overview":
-    show_overview(df)
+    show_overview(df, gis_data)
 
 elif selected_page == "Land Passport":
     show_land_passport(df)
