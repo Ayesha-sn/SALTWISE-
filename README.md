@@ -102,3 +102,20 @@ Future development could explore machine learning once sufficient reliable and r
 SALTWISE aims to encourage more informed agricultural land management, support sustainable water and soil practices, promote environmental awareness and create opportunities for the public to participate in protecting the Al Dhafra environment.
 
 **Our vision:** Turning soil salinity information into practical decisions and collective environmental action.
+
+## Application Screenshots
+
+### 1. Regional Dashboard
+The regional dashboard presents mapped soil salinity statistics, data coverage and distribution.
+
+![SALTWISE Overview](screenshots/overview.png)
+
+### 2. Digital Land Passport
+Explore individual demonstration field profiles, soil conditions and assessment status.
+
+![Digital Land Passport](screenshots/land-passport.png)
+
+### 3. Field Registry
+Browse demonstration field records and filter them by salinity level.
+
+![Field Registry](screenshots/field-registry.png)
