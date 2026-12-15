@@ -7,9 +7,17 @@ def show_overview(df, gis_data):
     st.title("🌱 SALTWISE")
     st.markdown("### From Salty Soil to Smarter Land Use")
 
-    st.caption(
-        "A soil salinity intelligence prototype for Al Dhafra"
-    )
+    st.markdown(
+    """
+    **What is SALTWISE?**
+
+    SALTWISE is a soil salinity monitoring and decision-support prototype
+    designed to help users understand land conditions, explore regional
+    salinity patterns, and identify possible land management actions.
+    """
+)
+
+    st.caption("Explore the problem, understand the evidence, and discover possible actions.")
 
     st.info(
         "Demonstration dashboard: all field records "
@@ -66,6 +74,13 @@ def show_overview(df, gis_data):
         "not the entire WRM boundary."
     )
 
+    st.info(
+    f"**What this means:** Of the soil area successfully classified, "
+    f"{saline_area / total_classified_area * 100:.1f}% falls into "
+    "a saline category (ECe ≥ 2 dS/m). This highlights the importance "
+    "of monitoring soil conditions before choosing land uses or crops."
+)
+     
     st.subheader("Data Coverage")
 
     st.write(f"**Classified coverage: {coverage_percentage:.1f}%**")
@@ -77,7 +92,20 @@ def show_overview(df, gis_data):
         "This includes unmapped areas and gaps."
     )
 
-    st.subheader("Regional Salinity Distribution")
+    # Problem
+    st.header("1. Understanding the Problem")
+
+    st.write(
+    "Soil salinity can reduce land productivity and limit which crops "
+    "can grow successfully. Understanding where salinity occurs is "
+    "an important first step towards better land management."
+)
+
+    st.divider()
+
+    # Evidence
+    st.header("2. What the Regional Data Shows")
+    st.subheader("Regional Soil Salinity Analysis")
 
     gis_chart = gis_data[
         ["CATEGORY", "CLIPPED_HECTARES"]
@@ -103,7 +131,20 @@ def show_overview(df, gis_data):
 
     st.divider()
 
+# Action
+    st.divider()
+    st.header("3. Explore Land Conditions & Possible Actions")
+
+    st.write(
+    "Use the field overview and registry below to explore individual "
+    "demonstration records, identify fields that may need attention, "
+    "and consider possible land management pathways."
+)
+
     # Key performance indicators
+
+    
+    
     total_fields = len(df)
     average_ece = df["ece"].mean()
     review_fields = int(df["needs_review"].sum())
@@ -142,22 +183,40 @@ def show_overview(df, gis_data):
     # Field registry
     st.subheader("Field Registry")
 
+    salinity_options = ["All"] + sorted(df["salinity_level"].dropna().unique().tolist())
+
+    selected_salinity = st.selectbox(
+    "Filter fields by salinity level",
+    salinity_options
+)
+
+    filtered_df = df.copy()
+
+    if selected_salinity != "All":
+        filtered_df = filtered_df[
+        filtered_df["salinity_level"] == selected_salinity
+    ]
+
     st.dataframe(
-        df[
-            [
-                "field_id",
-                "location",
-                "crop",
-                "ece",
-                "ecw",
-                "drainage",
-                "salinity_level",
-                "needs_review"
-            ]
-        ],
-        use_container_width=True,
-        hide_index=True
-    )
+    filtered_df[
+        [
+            "field_id",
+            "location",
+            "crop",
+            "ece",
+            "ecw",
+            "drainage",
+            "salinity_level",
+            "needs_review"
+        ]
+    ],
+    use_container_width=True,
+    hide_index=True
+)
+
+    st.caption(
+    f"Showing {len(filtered_df)} of {len(df)} demonstration fields."
+)
 
     st.caption(
         "ECe and ECw are expressed in dS/m. "

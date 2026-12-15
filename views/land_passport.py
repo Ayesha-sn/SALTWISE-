@@ -35,6 +35,23 @@ def show_land_passport(df):
 
     st.divider()
 
+    st.subheader("🪪 Passport Progress")
+
+    total_fields = len(df)
+
+    st.caption(
+    f"Field profiles available to explore: {total_fields}"
+)
+
+    st.progress(1 / total_fields if total_fields > 0 else 0)
+
+    st.info(
+    f"🌱 You are viewing field {selected_field}. "
+    "Each field profile is a step towards understanding "
+    "regional soil conditions."
+)
+
+
     st.subheader("Field Information")
 
     info_col1, info_col2 = st.columns(2)
@@ -50,6 +67,19 @@ def show_land_passport(df):
         st.write("**Data Type:** Demonstration data")
 
     st.divider()
+
+    with st.container(border=True):
+        st.subheader("💡 Did You Know?")
+        st.write(
+        "Soil salinity is commonly assessed using electrical "
+        "conductivity (ECe). Higher ECe values indicate more "
+        "dissolved salts in the soil."
+    )
+
+        st.caption(
+        "Why it matters: High soil salinity can make it harder "
+        "for plants to absorb water."
+    )
 
     st.subheader("Assessment Status")
 
