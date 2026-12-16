@@ -26,6 +26,7 @@ from views.land_passport import show_land_passport
 from views.management_pathways import show_management_pathways
 from views.progress_monitoring import show_progress_monitoring
 from views.community_action import show_community_action
+from views.regional_map import render_regional_map
 
 
 # 1. Configure the application
@@ -76,6 +77,7 @@ with st.sidebar:
     "NAVIGATION",
     [
         "Overview",
+        "Regional Soil Salinity Map",
         "Land Passport",
         "Management Pathways",
         "Progress Monitoring",
@@ -102,5 +104,8 @@ elif selected_page == "Progress Monitoring":
 
 elif selected_page == "Community Action":
     show_community_action()
+
+elif selected_page == "Regional Soil Salinity Map":
+    render_regional_map()
 
     

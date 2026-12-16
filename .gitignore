@@ -226,3 +226,8 @@ __marimo__/
 *.db
 *.sqlite
 *.sqlite3
+# macOS
+.DS_Store
+
+# Original GIS data (keep locally)
+data/gis/soil_salinity_0_50cm.geojson

@@ -16,13 +16,15 @@ COLORS = {
     "muted": "#718071",
 }
 
-# Soil salinity screening thresholds (ECe, dS/m)
 SALINITY_LEVELS = {
     "Non-saline": 2,
-    "Slightly saline": 4,
-    "Moderately saline": 8,
-    "Strongly saline": 16,
+    "Very slightly saline": 4,
+    "Slightly saline": 8,
+    "Moderately saline": 16,
+    "Strongly saline": 40,
 }
+
+ECE_REVIEW_THRESHOLD = 8.0
 
 # Fields requiring further assessment
 ECE_REVIEW_THRESHOLD = 8.0
