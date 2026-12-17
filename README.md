@@ -6,6 +6,10 @@
 
 SALTWISE is a soil salinity intelligence and community action platform designed to help users understand soil conditions, explore possible land management approaches and participate in environmental awareness activities.
 
+🌐 Live Demo
+
+Try SALTWISE here: https://saltwise.streamlit.app
+
 ## 1. The Problem
 
 Soil salinity is an environmental and agricultural challenge in arid regions such as Al Dhafra. High salt concentrations in soil and irrigation water can affect soil quality, reduce agricultural productivity and make land increasingly difficult to manage.
