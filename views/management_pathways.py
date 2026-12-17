@@ -7,55 +7,124 @@ from html import escape
 
 import streamlit as st
 
+from views import theme as ui  # your theme file. Change "theme" if the file is named differently.
+from config import ECE_REVIEW_THRESHOLD
+
+# Reuse the Land Passport rules and helpers so both pages always agree
+from .land_passport import (
+    ECW_HIGH_THRESHOLD,
+    ECW_LOW_THRESHOLD,
+    PAGE_CSS as PASSPORT_CSS,
+    POOR_DRAINAGE,
+    _number,
+    _scale_html,
+    _show,
+    _text,
+    class_index,
+    is_flagged,
+    show_prompt_triggers,
+)
 
 
 # ----------------------------------------------------------
 # 1. PATHWAY DEFINITIONS
+# Each checklist item is (title, short hint about why it matters).
 # ----------------------------------------------------------
 
 PATHWAYS = {
     "Rehabilitate": {
-        "colour": "#2F6B4F",
+        "colour": "#2F4A36",
         "purpose": (
             "Explore whether existing agricultural land could be "
             "improved through suitable soil and water management."
         ),
         "question": "Can the current land use be supported?",
         "checklist": [
-            "Soil salinity by depth",
-            "Drainage conditions",
-            "Irrigation water quality",
+            (
+                "Soil salinity by depth",
+                "Salinity can differ between the surface and the root "
+                "zone, so one reading may not tell the whole story.",
+            ),
+            (
+                "Drainage conditions",
+                "Water that cannot move through or away from the soil "
+                "can keep salts in the root zone.",
+            ),
+            (
+                "Irrigation water quality",
+                "The salinity of irrigation water affects how much salt "
+                "is added to the soil over time.",
+            ),
         ],
     },
 
     "Adapt": {
-        "colour": "#A66A12",
+        "colour": "#A8583B",
         "purpose": (
             "Explore alternative crops or land uses that may better "
             "suit the field's conditions."
         ),
         "question": "Could a different use suit these conditions?",
         "checklist": [
-            "Salt-tolerant crop suitability",
-            "Water availability",
-            "Economic feasibility",
+            (
+                "Salt-tolerant crop suitability",
+                "Crops differ widely in how much salinity they can "
+                "tolerate.",
+            ),
+            (
+                "Water availability",
+                "Alternative crops and land uses can need different "
+                "amounts of water.",
+            ),
+            (
+                "Economic feasibility",
+                "A change of crop or land use needs to make practical "
+                "and financial sense for the land manager.",
+            ),
         ],
     },
 
     "Restore": {
-        "colour": "#2D6A87",
+        "colour": "#4D6B73",
         "purpose": (
             "Explore ecological restoration where agriculture may "
             "not be viable or environmentally appropriate."
         ),
         "question": "Would ecological restoration be more appropriate?",
         "checklist": [
-            "Native vegetation suitability",
-            "Groundwater conditions",
-            "Local biodiversity",
+            (
+                "Native vegetation suitability",
+                "Native plants adapted to local conditions may suit land "
+                "where farming is difficult.",
+            ),
+            (
+                "Groundwater conditions",
+                "Groundwater depth and quality influence both salinity "
+                "and what can grow.",
+            ),
+            (
+                "Local biodiversity",
+                "Restoration choices should consider the species and "
+                "habitats already present.",
+            ),
         ],
     },
 }
+
+
+# Page-specific styling that builds on the shared theme
+PAGE_CSS = """<style>
+.pwrap {display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin:14px 0 8px;}
+.pcard {background:#FFFDF8; border:1px solid #E2DAC8; border-top:6px solid #8A9A7B; border-radius:6px; padding:22px; transition:transform .2s, box-shadow .2s;}
+.pcard:hover {transform:translateY(-3px); box-shadow:0 8px 20px rgba(47,74,54,.10);}
+.pcard .tag {font-size:12px; letter-spacing:1.5px; text-transform:uppercase; min-height:1.3em; opacity:.85;}
+.pcard .pname {font-family:'Fraunces',Georgia,serif; font-size:26px; margin:2px 0 8px;}
+.pcard .pq {font-size:14px; font-style:italic; margin-top:14px;}
+.pcard.sel {color:#F7F3EA;}
+.prompt {background:#FFFDF8; border:1px solid #E2DAC8; border-left:5px solid #8A9A7B; border-radius:0 6px 6px 0; padding:12px 16px; margin-bottom:10px; font-size:16px;}
+.hint {font-size:13px; color:#66705F; margin:-4px 0 12px 28px;}
+@media (prefers-reduced-motion:reduce) {.pcard {transition:none;}}
+</style>"""
 
 
 # ----------------------------------------------------------
@@ -66,13 +135,15 @@ def field_prompts(field, pathway):
     """
     Generate investigation prompts from field conditions.
     These prompts do not select or recommend a pathway.
+
+    The thresholds are the same ones the Land Passport uses.
     """
 
-    ece = field["ece"]
-    ecw = field["ecw"]
+    ece = _number(field["ece"])
+    ecw = _number(field["ecw"])
 
     poor_drainage = (
-        str(field["drainage"]).strip().lower() == "poor"
+        str(field["drainage"]).strip().lower() == POOR_DRAINAGE
     )
 
     prompts = []
@@ -100,129 +171,297 @@ def field_prompts(field, pathway):
         prompts.append(drainage_prompts[pathway])
 
     # Soil salinity observations
-    if ece >= 8:
+    if ece is not None and ece >= ECE_REVIEW_THRESHOLD:
         prompts.append(
             f"Soil ECe is {ece:.1f} dS/m, within the higher screening "
             "ranges. Further soil assessment at multiple depths is important."
         )
 
     # Irrigation water observations
-    if ecw > 3:
-        prompts.append(
-            f"Water ECw is {ecw:.1f} dS/m. Investigate irrigation water "
-            "quality and its suitability for the intended land use."
-        )
+    if ecw is not None:
 
-    elif ecw >= 0.7:
-        prompts.append(
-            f"Water ECw is {ecw:.1f} dS/m. Check whether this water "
-            "is suitable for the intended plants and soil."
-        )
+        if ecw > ECW_HIGH_THRESHOLD:
+            prompts.append(
+                f"Water ECw is {ecw:.1f} dS/m. Investigate irrigation water "
+                "quality and its suitability for the intended land use."
+            )
+
+        elif ecw >= ECW_LOW_THRESHOLD:
+            prompts.append(
+                f"Water ECw is {ecw:.1f} dS/m. Check whether this water "
+                "is suitable for the intended plants and soil."
+            )
 
     return prompts
 
 
 # ----------------------------------------------------------
-# 3. VISUAL SOIL SALINITY REFERENCE SCALE
+# 3. SMALL HELPERS
 # ----------------------------------------------------------
 
-SALINITY_SCALE = [
-    (2, "Non-saline", "#4C9A6A"),
-    (4, "Very slight", "#A8C66C"),
-    (8, "Slight", "#E9C46A"),
-    (16, "Moderate", "#F4A261"),
-    (40, "Strong", "#E76F51"),
-    (float("inf"), "Very strong", "#A4343A"),
-]
+def _check_key(field_id, pathway, title):
+    """Session key for one checklist item (same format as before)."""
+
+    return f"check_{field_id}_{pathway}_{title}"
 
 
-def render_html(markup):
-    """Render a small HTML component inside Streamlit."""
-    st.markdown(markup, unsafe_allow_html=True)
+def _completed(field_id, pathway):
+    """How many checklist items are ticked for a field and pathway."""
 
+    items = PATHWAYS[pathway]["checklist"]
 
-def show_salinity_scale(ece):
-    """Display a visual ECe reference scale."""
-
-    active_index = next(
-        (
-            index
-            for index, band in enumerate(SALINITY_SCALE)
-            if ece < band[0]
-        ),
-        len(SALINITY_SCALE) - 1,
+    done = sum(
+        1 for title, _ in items
+        if st.session_state.get(_check_key(field_id, pathway, title), False)
     )
 
-    scale_cells = []
+    return done, len(items)
 
-    for index, (_, label, colour) in enumerate(SALINITY_SCALE):
 
-        is_active = index == active_index
+def _reset_checklist(field_id, pathway):
+    for title, _ in PATHWAYS[pathway]["checklist"]:
+        st.session_state[_check_key(field_id, pathway, title)] = False
 
-        bar_height = "22px" if is_active else "10px"
-        font_weight = "700" if is_active else "400"
-        opacity = "1" if is_active else "0.45"
 
-        cell = (
-            '<div style="flex:1;text-align:center;">'
-            '<div style="height:22px;display:flex;'
-            'align-items:flex-end;">'
-            f'<div style="width:100%;height:{bar_height};'
-            f'background:{colour};opacity:{opacity};'
-            'border-radius:4px;"></div></div>'
-            f'<div style="font-size:12px;'
-            f'font-weight:{font_weight};">{label}</div>'
-            '</div>'
+def _progress_bars(rows):
+    """
+    Progress bars in the theme's style. Each row is
+    (label, done, total, colour); the bar shows done out of total.
+    """
+
+    body = ""
+
+    for label, done, total, colour in rows:
+        pct = done / total * 100 if total else 0
+
+        body += (
+            f'<div class="row" title="{escape(label)}: {done} of {total}">'
+            f'<div>{escape(label)}</div><div class="track">'
+            f'<div class="fill" style="width:{pct:.1f}%;'
+            f'background:{colour};"></div></div>'
+            f'<div>{done} of {total}</div></div>'
         )
 
-        scale_cells.append(cell)
+    ui.html(f'<div style="margin:8px 0 20px;">{body}</div>')
 
-    render_html(
-        '<div style="display:flex;gap:4px;margin:4px 0 14px;">'
-        + "".join(scale_cells)
-        + "</div>"
+
+def _ecw_band(ecw):
+    if ecw is None:
+        return "Not recorded"
+    if ecw > ECW_HIGH_THRESHOLD:
+        return f"Above {ECW_HIGH_THRESHOLD:g} dS/m"
+    if ecw >= ECW_LOW_THRESHOLD:
+        return f"Between {ECW_LOW_THRESHOLD:g} and {ECW_HIGH_THRESHOLD:g} dS/m"
+    return f"Below {ECW_LOW_THRESHOLD:g} dS/m"
+
+
+# ----------------------------------------------------------
+# 4. PAGE SECTIONS
+# ----------------------------------------------------------
+
+def show_field_condition(field):
+    """Key conditions as cards, with the salinity scale."""
+
+    ece = _number(field["ece"])
+    ecw = _number(field["ecw"])
+
+    poor_drainage = (
+        str(field["drainage"]).strip().lower() == POOR_DRAINAGE
     )
 
+    if ece is None:
+        ece_note = "No ECe recorded"
+    elif ece >= ECE_REVIEW_THRESHOLD:
+        ece_note = f"At or above the {ECE_REVIEW_THRESHOLD:g} dS/m review threshold"
+    else:
+        ece_note = f"Below the {ECE_REVIEW_THRESHOLD:g} dS/m review threshold"
 
-# ----------------------------------------------------------
-# 4. PATHWAY COMPARISON CARDS
-# ----------------------------------------------------------
+    ui.cards([
+        ("Soil ECe", _show(ece, "dS/m"), ece_note),
+        ("Water ECw", _show(ecw, "dS/m"), _ecw_band(ecw)),
+        (
+            "Drainage",
+            _text(field["drainage"]),
+            "Flagged by the screening rules" if poor_drainage
+            else "Not flagged by the drainage rule",
+        ),
+    ])
+
+    if ece is not None:
+        ui.html(_scale_html(ece))
+
+    review = "Needs review" if is_flagged(field) else "No review needed"
+
+    ui.html(
+        '<p class="demo">'
+        f"Classification: {escape(_text(field['salinity_level']))}. "
+        f"Review status: {review}. The marker shows where the field's ECe "
+        "sits on the six-class scale.</p>"
+    )
+
 
 def show_pathway_cards(selected_pathway):
     """Display all three pathways and highlight the selected one."""
 
-    cards = []
+    cards = ""
 
     for name, info in PATHWAYS.items():
 
         colour = info["colour"]
         is_selected = name == selected_pathway
 
-        background = colour if is_selected else "#FFFFFF"
-        text_colour = "#FFFFFF" if is_selected else "#27332E"
+        css = "pcard sel" if is_selected else "pcard"
+        style = (
+            f"border-top-color:{colour};"
+            + (f"background:{colour};border-color:{colour};" if is_selected else "")
+        )
+        tag = "Selected" if is_selected else ""
 
-        card = (
-            '<div style="flex:1 1 200px;padding:20px;'
-            'border-radius:16px;'
-            f'background:{background};color:{text_colour};'
-            'border:1px solid #DDDAD0;'
-            f'border-top:6px solid {colour};">'
-            f'<div style="font-size:21px;font-weight:700;">'
-            f'{escape(name)}</div>'
-            f'<div style="margin:8px 0 14px;">'
-            f'{escape(info["purpose"])}</div>'
-            '<div style="font-size:14px;font-style:italic;">'
-            f'{escape(info["question"])}</div>'
-            '</div>'
+        cards += (
+            f'<div class="{css}" style="{style}">'
+            f'<div class="tag">{tag}</div>'
+            f'<div class="pname">{escape(name)}</div>'
+            f'<div>{escape(info["purpose"])}</div>'
+            f'<div class="pq">{escape(info["question"])}</div></div>'
         )
 
-        cards.append(card)
+    ui.html(f'<div class="pwrap">{cards}</div>')
 
-    render_html(
-        '<div style="display:flex;flex-wrap:wrap;gap:14px;'
-        'margin:6px 0 20px;">'
-        + "".join(cards)
-        + "</div>"
+
+def show_prompts(field, pathway, colour):
+    st.markdown("**What stands out in this field?**")
+
+    prompts = field_prompts(field, pathway)
+
+    if prompts:
+
+        for prompt in prompts:
+            ui.html(
+                f'<div class="prompt" style="border-left-color:{colour};">'
+                f"{escape(prompt)}</div>"
+            )
+
+    else:
+
+        ui.html(
+            '<div class="prompt">No additional investigation prompts were '
+            "triggered by the current screening conditions. This does not "
+            "mean the pathway is suitable.</div>"
+        )
+
+    show_prompt_triggers(field)
+
+
+def show_checklist(field_id, pathway, info):
+    with st.container(border=True):
+
+        st.markdown("**Investigation checklist**")
+
+        st.caption("Tick the items as you review the information.")
+
+        for title, hint in info["checklist"]:
+
+            st.checkbox(title, key=_check_key(field_id, pathway, title))
+
+            ui.html(f'<div class="hint">{escape(hint)}</div>')
+
+        done, total = _completed(field_id, pathway)
+
+        _progress_bars([(pathway, done, total, info["colour"])])
+
+        st.button(
+            "Reset this checklist",
+            key=f"reset_{field_id}_{pathway}",
+            on_click=_reset_checklist,
+            args=(field_id, pathway),
+        )
+
+        st.caption(
+            "Checklist progress is kept for this session only "
+            "and is not saved to the database."
+        )
+
+
+def show_progress_overview(field_id):
+    """Checklist progress for this field across all three pathways."""
+
+    ui.section("Progress", f"Investigation progress for {field_id}")
+
+    rows = []
+
+    for name, info in PATHWAYS.items():
+        done, total = _completed(field_id, name)
+        rows.append((name, done, total, info["colour"]))
+
+    _progress_bars(rows)
+
+
+def _summary_text(field, pathway, prompts):
+    """Plain-text summary of the investigation so far."""
+
+    field_id = field["field_id"]
+    done, total = _completed(field_id, pathway)
+
+    lines = [
+        "SALTWISE INVESTIGATION SUMMARY (demonstration data)",
+        "",
+        f"Field: {_text(field_id)} | {_text(field['location'])}",
+        f"Pathway explored: {pathway}",
+        "",
+        f"Soil ECe: {_show(_number(field['ece']), 'dS/m')}",
+        f"Water ECw: {_show(_number(field['ecw']), 'dS/m')}",
+        f"Drainage: {_text(field['drainage'])}",
+        f"Classification: {_text(field['salinity_level'])}",
+        f"Review status: {'Needs review' if is_flagged(field) else 'No review needed'}",
+        "",
+        "Field-specific prompts:",
+    ]
+
+    lines += [f"- {p}" for p in prompts] or ["- None triggered"]
+
+    lines += ["", f"Checklist ({done} of {total} completed):"]
+
+    for title, _hint in PATHWAYS[pathway]["checklist"]:
+        ticked = st.session_state.get(_check_key(field_id, pathway, title), False)
+        lines.append(f"[{'x' if ticked else ' '}] {title}")
+
+    notes = st.session_state.get(f"notes_{field_id}_{pathway}", "").strip()
+
+    lines += [
+        "",
+        "Notes:",
+        notes or "(none)",
+        "",
+        "Exploration only. This is not a recommendation or a prescribed "
+        "management solution. Decisions require validation by an "
+        "agricultural or environmental expert. Field measurements are "
+        "fictional demonstration data.",
+    ]
+
+    return "\n".join(lines)
+
+
+def show_notes_and_summary(field, pathway):
+    ui.section("Notes", "Record your thinking")
+
+    st.text_area(
+        "Notes for this field and pathway",
+        key=f"notes_{field['field_id']}_{pathway}",
+        placeholder="e.g. Ask a soil specialist about sampling at several depths.",
+    )
+
+    st.download_button(
+        label="Download investigation summary (TXT)",
+        data=_summary_text(
+            field, pathway, field_prompts(field, pathway)
+        ).encode("utf-8"),
+        file_name=f"SALTWISE_{field['field_id']}_{pathway.lower()}_investigation.txt",
+        mime="text/plain",
+    )
+
+    st.caption(
+        "Notes and checklist progress are session-based and are not "
+        "saved to the database."
     )
 
 
@@ -232,27 +471,16 @@ def show_pathway_cards(selected_pathway):
 
 def show_management_pathways(df):
 
-    # ------------------------------------------------------
-    # PAGE HEADER
-    # ------------------------------------------------------
+    ui.apply()
+    ui.html(PASSPORT_CSS)  # shared scale styling
+    ui.html(PAGE_CSS)
 
-    render_html(
-        '<div style="padding:30px;border-radius:20px;'
-        'color:#FFFFFF;'
-        'background:linear-gradient(120deg,#1F3D30,#3F7A5C);'
-        'margin-bottom:22px;">'
-        '<div style="font-size:34px;font-weight:700;">'
-        'Management Pathways</div>'
-        '<div style="font-size:17px;">'
-        'Three directions to explore, guided by the conditions '
-        'of each field.</div>'
-        '</div>'
-    )
+    st.title("Management Pathways")
 
     st.write(
-        "Explore possible management directions using the available "
-        "field information. Pathway selection is for investigation, "
-        "not an automatic recommendation."
+        "Three directions to explore, guided by the conditions of each "
+        "field. Pathway selection is for investigation, not an automatic "
+        "recommendation."
     )
 
     # Stop if there are no field records
@@ -261,10 +489,10 @@ def show_management_pathways(df):
         return
 
     # ------------------------------------------------------
-    # STEP 1 — SELECT A FIELD
+    # STEP 1: SELECT A FIELD
     # ------------------------------------------------------
 
-    st.subheader("01 · Select a field")
+    ui.section("Step 1", "Select a field")
 
     selected_field = st.selectbox(
         "Choose a field to explore",
@@ -275,56 +503,24 @@ def show_management_pathways(df):
     field = df[df["field_id"] == selected_field].iloc[0]
 
     # ------------------------------------------------------
-    # STEP 2 — FIELD CONDITION SUMMARY
+    # STEP 2: FIELD CONDITION SUMMARY
     # ------------------------------------------------------
 
-    st.subheader("02 · Understand the field condition")
+    ui.section("Step 2", "Understand the field condition")
 
-    with st.container(border=True):
+    ui.html(
+        '<p class="demo" style="margin:0 0 6px;">'
+        f"<strong>{escape(_text(field['field_id']))}</strong> "
+        f"| {escape(_text(field['location']))}</p>"
+    )
 
-        st.markdown(
-            f"**{escape(str(field['field_id']))}** "
-            f"| {escape(str(field['location']))}"
-        )
-
-        col1, col2, col3 = st.columns(3)
-
-        col1.metric(
-            "Soil ECe",
-            f"{field['ece']:.1f} dS/m",
-        )
-
-        col2.metric(
-            "Water ECw",
-            f"{field['ecw']:.1f} dS/m",
-        )
-
-        col3.metric(
-            "Drainage",
-            str(field["drainage"]),
-        )
-
-        # Visual ECe reference
-        st.markdown("**Soil salinity reference scale**")
-        show_salinity_scale(field["ece"])
-
-        # Classification and review status
-        review_status = (
-            "Needs review"
-            if field["needs_review"]
-            else "No review needed"
-        )
-
-        st.caption(
-            f"Field classification: {field['salinity_level']} "
-            f"| Review status: {review_status}"
-        )
+    show_field_condition(field)
 
     # ------------------------------------------------------
-    # STEP 3 — COMPARE AND SELECT A PATHWAY
+    # STEP 3: COMPARE AND SELECT A PATHWAY
     # ------------------------------------------------------
 
-    st.subheader("03 · Compare and select a pathway")
+    ui.section("Step 3", "Compare and select a pathway")
 
     pathway = st.radio(
         "Choose a management pathway",
@@ -336,97 +532,42 @@ def show_management_pathways(df):
 
     info = PATHWAYS[pathway]
 
-    # Show all pathways and highlight the selected one
     show_pathway_cards(pathway)
 
     # ------------------------------------------------------
-    # STEP 4 — FIELD-SPECIFIC INVESTIGATION
+    # STEP 4: FIELD-SPECIFIC INVESTIGATION
     # ------------------------------------------------------
 
-    st.subheader(
-        f"04 · Investigate {pathway.lower()} for {selected_field}"
+    ui.section(
+        "Step 4",
+        f"Investigate {pathway.lower()} for {selected_field}",
     )
 
     context_col, checklist_col = st.columns(2)
 
-    # Field-specific observations
     with context_col:
+        show_prompts(field, pathway, info["colour"])
 
-        st.markdown("**What stands out in this field?**")
-
-        prompts = field_prompts(field, pathway)
-
-        if prompts:
-
-            for prompt in prompts:
-
-                render_html(
-                    '<div style="border-left:5px solid '
-                    f'{info["colour"]};'
-                    'background:#FFFFFF;color:#27332E;'
-                    'padding:12px 16px;border-radius:8px;'
-                    'margin-bottom:10px;">'
-                    f'{escape(prompt)}'
-                    '</div>'
-                )
-
-        else:
-
-            st.info(
-                "No additional investigation prompts were triggered "
-                "by the current screening conditions. This does not "
-                "mean the pathway is suitable."
-            )
-
-    # Interactive investigation checklist
     with checklist_col:
-
-        with st.container(border=True):
-
-            st.markdown("**Investigation checklist**")
-
-            st.caption(
-                "Tick the items as you review the information."
-            )
-
-            completed = 0
-            checklist_items = info["checklist"]
-
-            for item in checklist_items:
-
-                checked = st.checkbox(
-                    item,
-                    key=(
-                        f"check_{selected_field}_"
-                        f"{pathway}_{item}"
-                    ),
-                )
-
-                if checked:
-                    completed += 1
-
-            total = len(checklist_items)
-
-            st.progress(completed / total)
-
-            st.caption(
-                f"{completed} of {total} investigation items completed."
-            )
-
-            st.caption(
-                "Checklist progress is kept for this session only "
-                "and is not saved to the database."
-            )
+        show_checklist(selected_field, pathway, info)
 
     # ------------------------------------------------------
-    # STEP 5 — LIMITATIONS AND DISCLAIMER
+    # PROGRESS, NOTES AND SUMMARY
+    # ------------------------------------------------------
+
+    show_progress_overview(selected_field)
+
+    show_notes_and_summary(field, pathway)
+
+    # ------------------------------------------------------
+    # LIMITATIONS AND DISCLAIMER
     # ------------------------------------------------------
 
     st.divider()
 
-    st.caption(
-        "Exploration only. SALTWISE does not automatically select "
-        "a pathway or prescribe a management solution. All decisions "
+    ui.html(
+        '<p class="demo">Exploration only. SALTWISE does not automatically '
+        "select a pathway or prescribe a management solution. All decisions "
         "require validation by an agricultural or environmental expert. "
-        "Individual field measurements are fictional demonstration data."
+        "Individual field measurements are fictional demonstration data.</p>"
     )

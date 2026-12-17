@@ -4,118 +4,203 @@
 **Track:** Environment  
 **Location:** Al Dhafra Region, Abu Dhabi, UAE
 
+SALTWISE is a soil salinity intelligence and community action platform designed to help users understand soil conditions, explore possible land management approaches and participate in environmental awareness activities.
+
 ## 1. The Problem
 
 Soil salinity is an environmental and agricultural challenge in arid regions such as Al Dhafra. High salt concentrations in soil and irrigation water can affect soil quality, reduce agricultural productivity and make land increasingly difficult to manage.
 
-Farmers and landowners need accessible ways to understand their soil conditions and identify suitable land management strategies. At the same time, environmental protection requires participation beyond the agricultural sector.
+Understanding these conditions is an important step towards exploring suitable land management strategies and promoting environmental sustainability.
 
 ## 2. Our Solution
 
-SALTWISE is a proposed soil salinity intelligence and community action platform designed to support more informed land management decisions in Al Dhafra.
+SALTWISE brings together regional soil information, field-level assessments, management pathways and community participation in one interactive platform.
 
-The platform connects three components:
+The application includes seven main sections:
 
-**A. Land Intelligence – The Land Passport**
+### A. Overview
+Provides a regional introduction to soil salinity, key statistics and visual summaries to help users understand the broader environmental context.
 
-Each registered agricultural field receives a digital Land Passport containing information such as:
+### B. Regional Soil Salinity Map
+Allows users to explore geographically distributed soil salinity information through an interactive map and salinity categories.
+
+### C. Field Registry
+Provides a searchable and filterable collection of field records, making it easier to explore available soil information.
+
+### D. Digital Land Passport
+Each selected field has a digital profile containing information such as:
 - Soil electrical conductivity (ECe).
 - Irrigation water salinity (ECw).
 - Soil drainage conditions.
 - Crop and land-use information.
-- Previous assessments and follow-up records.
+- Assessment status and record completeness.
 
-**B. Decision Support – Three Possible Pathways**
+The Land Passport also provides downloadable field reports.
 
-Using available field information, SALTWISE helps users explore three possible land management pathways:
+### E. Management Pathways
+Explores three possible approaches to managing affected land:
 
 - **REHABILITATE:** Explore suitable soil and water management approaches to improve affected agricultural land.
-- **ADAPT:** Identify opportunities to use suitable salt-tolerant crops and alternative agricultural practices.
-- **RESTORE:** Explore the restoration of severely affected or unsuitable agricultural areas using appropriate native saline ecosystems.
+- **ADAPT:** Consider salt-tolerant crops and alternative agricultural practices.
+- **RESTORE:** Explore restoration approaches for severely affected or unsuitable agricultural areas.
 
-A Scenario Explorer will help users compare the potential benefits, limitations and resource requirements of each pathway.
+The pathways provide decision-support guidance based on available field information. They are intended to support exploration, not replace expert assessment.
 
-**C. Community Action – Observe, Act, Participate**
+### F. Progress Monitoring
+Allows users to track field conditions across assessments, compare measurements over time and explore changes through interactive visualisations.
 
-SALTWISE also gives residents and visitors a way to contribute to environmental protection through everyday actions.
+### G. Community Action
+Encourages environmental awareness and participation through:
+- Environmental observations.
+- Sustainability missions.
+- Participation points and ranks.
+- Interactive quizzes.
+- Collectible achievement badges.
 
-Community features include:
-- Reporting environmental observations through photographs and location information.
-- Reporting water wastage, illegal dumping, damaged vegetation and unusual land or water changes.
-- Participating in simple sustainability missions, such as reporting leaks, reducing unnecessary water use and joining approved clean-ups or native planting activities.
-- Earning participation points for completed activities.
-
-Community reports will be treated as unverified observations until reviewed.
+Community observations are treated as unverified reports rather than confirmed environmental incidents.
 
 ## 3. Target Users
 
 - Farmers and agricultural landowners.
 - Agricultural extension officers.
-- Environmental authorities.
+- Environmental researchers and organisations.
 - Residents and visitors interested in sustainability.
 
 ## 4. What Makes SALTWISE Different?
 
-Rather than focusing only on identifying soil salinity, SALTWISE connects land assessment, practical decision support and public participation in one platform.
+Rather than focusing only on identifying soil salinity, SALTWISE connects three important areas:
 
-It aims to help users move from simply understanding a problem to exploring appropriate actions and monitoring progress.
+1. **Understand:** Explore regional soil information and individual field conditions.
+2. **Act:** Investigate possible land management pathways.
+3. **Participate:** Encourage environmental awareness and community involvement.
 
-## 5. Proposed Technology
+The platform also introduces the concept of a Digital Land Passport to organise field-level information and support ongoing monitoring.
 
-The initial prototype will explore:
-- Python for data processing and decision-support logic.
-- Pandas for organising and analysing soil and water information.
-- Streamlit for an interactive user interface.
-- Data visualisation for comparing field conditions and possible management pathways.
-- GitHub for project development and collaboration.
+## 5. Technology Stack
 
-Future development could explore machine learning once sufficient reliable and representative data becomes available.
+- **Python:** Application logic and data processing.
+- **Pandas:** Data organisation and analysis.
+- **Streamlit:** Interactive web application.
+- **Plotly:** Interactive data visualisations.
+- **Shapely:** Geographic data processing.
+- **ReportLab:** PDF report generation.
+- **Pillow:** Image processing and badge exports.
+- **GitHub:** Version control and project collaboration.
 
-## 6. Development Plan
+## 6. Project Structure
 
-**Phase 1 – Research and Planning**
-- Understand soil salinity challenges in Al Dhafra.
-- Identify relevant soil and irrigation-water indicators.
-- Research suitable land management approaches.
-- Define the initial user journeys.
+```text
+SALTWISE/
+├── app.py
+├── config.py
+├── database.py
+├── sample_data.py
+├── sidebar_farm.py
+├── styles.py
+├── utils.py
+├── requirements.txt
+├── .streamlit/
+├── data/
+├── screenshots/
+└── views/
+    ├── overview.py
+    ├── regional_map.py
+    ├── land_passport.py
+    ├── management_pathways.py
+    ├── progress_monitoring.py
+    ├── community_action.py
+    ├── badge_export.py
+    ├── badges.py
+    ├── passport_report.py
+    └── theme.py
+```
 
-**Phase 2 – Prototype Development**
-- Develop a digital Land Passport.
-- Build an initial decision-support system.
-- Create a Scenario Explorer for the three management pathways.
-- Design the community reporting and participation interface.
+## 7. Running the Application Locally
 
-**Phase 3 – Testing and Evaluation**
-- Test the platform using sample or publicly available data.
-- Evaluate the clarity and usefulness of its recommendations.
-- Identify limitations and missing information.
-- Gather feedback and refine the prototype.
+Clone the repository:
 
-**Phase 4 – Future Development**
-- Explore integration with verified environmental and agricultural datasets.
-- Improve decision-support capabilities.
-- Expand community participation features.
-- Explore collaboration with relevant agricultural and environmental stakeholders.
+```bash
+git clone https://github.com/Ayesha-sn/SALTWISE-.git
+cd SALTWISE-
+```
 
-## 7. Expected Impact
+Create and activate a virtual environment:
 
-SALTWISE aims to encourage more informed agricultural land management, support sustainable water and soil practices, promote environmental awareness and create opportunities for the public to participate in protecting the Al Dhafra environment.
+```bash
+python -m venv .venv
+```
 
-**Our vision:** Turning soil salinity information into practical decisions and collective environmental action.
+Install dependencies:
 
-## Application Screenshots
+```bash
+pip install -r requirements.txt
+```
 
-### 1. Regional Dashboard
-The regional dashboard presents mapped soil salinity statistics, data coverage and distribution.
+Run the application:
 
-![SALTWISE Overview](screenshots/overview.png)
+```bash
+streamlit run app.py
+```
 
-### 2. Digital Land Passport
-Explore individual demonstration field profiles, soil conditions and assessment status.
+## 8. Application Screenshots
 
-![Digital Land Passport](screenshots/land-passport.png)
+### 1. Regional Overview
+The dashboard introduces the regional soil salinity context through statistics and visual summaries.
+
+![SALTWISE Overview](screenshots/01_overview.png)
+
+### 2. Regional Soil Salinity Map
+Explore the geographical distribution of soil salinity.
+
+![Regional Soil Salinity Map](screenshots/02_regional_map.png)
 
 ### 3. Field Registry
-Browse demonstration field records and filter them by salinity level.
+Browse and filter available field records.
 
-![Field Registry](screenshots/field-registry.png)
+![Field Registry](screenshots/03_field_registry.png)
+
+### 4. Digital Land Passport
+An individual field profile containing soil information and assessment details.
+
+![Land Passport - Page 1](screenshots/04_land_passport(1).png)
+
+![Land Passport - Page 2](screenshots/04_land_passport(2).png)
+
+### 5. Management Pathways
+Explore the Rehabilitate, Adapt and Restore approaches.
+
+![Management Pathways](screenshots/05_management_pathways.png)
+
+### 6. Progress Monitoring
+Visualise changes in field measurements across assessments.
+
+![Progress Monitoring](screenshots/06_progress_monitoring.png)
+
+### 7. Community Action
+Explore environmental missions, participation and educational activities.
+
+![Community Action](screenshots/07_community_action.png)
+
+### 8. Collectible Badges
+Achievement badges designed to encourage community participation.
+
+![SALTWISE Badge Collection](screenshots/08_badge_collection.png)
+
+## 9. Limitations and Future Development
+
+SALTWISE is a prototype and its outputs depend on the availability, quality and coverage of the underlying data.
+
+Future development could include:
+- Integration of additional verified soil and irrigation-water datasets.
+- Improved field-level data collection and validation.
+- Collaboration with agricultural and environmental stakeholders.
+- More advanced analytical and predictive capabilities.
+- Expanded community participation and monitoring features.
+
+Machine learning could be explored when sufficient reliable and representative data becomes available.
+
+## 10. Expected Impact
+
+SALTWISE aims to encourage informed land management, promote awareness of soil and water salinity, support environmental sustainability and make environmental participation more accessible.
+
+**Our vision: Turning soil salinity information into practical decisions and collective environmental action.**

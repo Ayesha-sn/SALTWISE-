@@ -27,6 +27,7 @@ from views.management_pathways import show_management_pathways
 from views.progress_monitoring import show_progress_monitoring
 from views.community_action import show_community_action
 from views.regional_map import render_regional_map
+from sidebar_farm import decorate_sidebar
 
 
 # 1. Configure the application
@@ -66,6 +67,7 @@ df["needs_review"] = df.apply(
 )
 
 # 5. Sidebar navigation
+# 5. Sidebar navigation
 with st.sidebar:
     st.title("🌱 SALTWISE")
 
@@ -74,19 +76,22 @@ with st.sidebar:
     st.divider()
 
     selected_page = st.radio(
-    "NAVIGATION",
-    [
-        "Overview",
-        "Regional Soil Salinity Map",
-        "Land Passport",
-        "Management Pathways",
-        "Progress Monitoring",
-        "Community Action"
-    ]
-)
+        "NAVIGATION",
+        [
+            "Overview",
+            "Regional Soil Salinity Map",
+            "Land Passport",
+            "Management Pathways",
+            "Progress Monitoring",
+            "Community Action"
+        ]
+    )
+
     st.divider()
 
     st.caption("Al Dhafra | Environment Track")
+
+decorate_sidebar()
 
 
 # 6. Display selected page
